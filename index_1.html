@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>TripMate</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0f0f0f;--white:#fff;--off:#f7f6f3;--light:#efefec;
+  --border:#e2e1dc;--muted:#8a8982;--dim:#b5b4af;
+  --warn:#b45309;--warn-bg:#fef3c7;
+  --ok:#15803d;--ok-bg:#dcfce7;
+  --info:#1d4ed8;--info-bg:#dbeafe;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --purple:#7c3aed;--purple-bg:#ede9fe;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:#e8e7e2}
+body{font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center}
+
+/* ── SHELL ── */
+.app{
+  width:100%;max-width:430px;height:100%;
+  background:var(--white);
+  display:flex;flex-direction:column;
+  overflow:hidden;position:relative;
+}
+@media(min-width:500px){
+  .app{max-width:390px;height:min(780px,100vh);border-radius:36px;box-shadow:0 40px 80px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.08)}
+}
+
+.status-bar{
+  background:var(--white);
+  padding:calc(var(--safe-top) + 10px) 20px 6px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;font-weight:600;color:var(--black);flex-shrink:0;
+  min-height:38px;
+}
+
+/* screens */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* topbar */
+.topbar{padding:12px 20px 10px;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-row{display:flex;align-items:center;gap:10px}
+.back-btn{font-size:13px;color:var(--info);cursor:pointer;padding:4px 0;white-space:nowrap;background:none;border:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.topbar-title{font-size:15px;font-weight:600;color:var(--black);flex:1;text-align:center}
+.topbar-right{font-size:13px;color:var(--info);white-space:nowrap;cursor:pointer;background:none;border:none;font-family:inherit}
+
+/* badges */
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.bo{background:var(--ok-bg);color:var(--ok)}
+.bi{background:var(--info-bg);color:var(--info)}
+.bm{background:var(--light);color:var(--muted)}
+.bw{background:var(--warn-bg);color:var(--warn)}
+.br{background:var(--red-bg);color:var(--red)}
+
+/* nav tabs */
+.nav-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--white);flex-shrink:0}
+.nav-tab{flex:1;padding:10px 0;font-size:11px;font-weight:500;text-align:center;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s,border-color .15s;user-select:none;-webkit-tap-highlight-color:transparent}
+.nav-tab.active{color:var(--black);border-bottom-color:var(--black)}
+
+/* buttons */
+.btn-p{width:calc(100% - 32px);margin:10px 16px;padding:14px;background:var(--black);color:var(--white);border:none;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;flex-shrink:0;transition:opacity .15s;-webkit-tap-highlight-color:transparent}
+.btn-p:active{opacity:.8}
+.btn-s{width:calc(100% - 32px);margin:0 16px 10px;padding:13px;background:transparent;color:var(--black);border:1px solid var(--border);border-radius:12px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.btn-s:active{background:var(--off)}
+
+/* ── HOME ── */
+.home-header{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.home-greeting{font-size:18px;font-weight:600;color:var(--black)}
+.home-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-new{background:var(--black);color:var(--white);border:none;border-radius:20px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.slbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 20px 6px}
+.trip-card{padding:13px 20px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.trip-card:active{background:var(--off)}
+.card-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trip-name{font-size:15px;font-weight:600;color:var(--black)}
+.trip-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.av-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.avs{display:flex}
+.av{width:26px;height:26px;border-radius:50%;border:2px solid var(--white);background:var(--light);color:var(--muted);font-size:8px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-7px;flex-shrink:0}
+.av:first-child{margin-left:0}
+.av-me{background:var(--info-bg);color:var(--info)}
+.av-sub{font-size:11px;color:var(--muted)}
+.cta-line{font-size:12px;font-weight:500;margin-top:8px}
+.cw{color:var(--warn)}.ci{color:var(--info)}.co{color:var(--ok)}
+.thick-div{height:6px;background:var(--off);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:var(--white);flex-shrink:0;padding-bottom:var(--safe-bottom)}
+.bnav-item{flex:1;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;cursor:pointer;color:var(--dim);-webkit-tap-highlight-color:transparent}
+.bnav-item.active{color:var(--black)}
+
+/* ── ROOM ── */
+.room-sec{padding:13px 20px;border-bottom:1px solid var(--border)}
+.room-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.room-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.room-val{font-size:15px;font-weight:600;color:var(--black)}
+.room-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.mbr-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.mbr-row:last-child{border-bottom:none}
+.mbr-name{font-size:13px;color:var(--black)}
+
+/* ── VOTE ── */
+.prog-dots{display:flex;gap:6px;justify-content:center;padding:12px 0 4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all .3s}
+.dot.on{background:var(--black);width:18px;border-radius:3px}
+.vstep-lbl{font-size:11px;color:var(--muted);text-align:center;padding-bottom:10px}
+.vopt{margin:0 16px 10px;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.vopt.sel{border-color:var(--black);background:var(--off)}
+.vopt-row{display:flex;align-items:center;justify-content:space-between}
+.vopt-name{font-size:14px;font-weight:500;color:var(--black)}
+.vchk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.vchk.on{background:var(--black);border-color:var(--black)}
+.vchk.on::after{content:'';width:5px;height:8px;border-right:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(45deg) translate(-1px,-1px)}
+.vbar-bg{height:3px;background:var(--light);border-radius:2px;margin-top:9px;overflow:hidden}
+.vbar{height:3px;background:var(--black);border-radius:2px}
+.vcnt{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* ── CTX STRIP ── */
+.ctx-strip{padding:10px 16px;background:var(--off);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ctx-txt{font-size:12px;color:var(--muted)}
+.ctx-lnk{font-size:11px;color:var(--info);font-weight:500;cursor:pointer}
+
+/* ── STAY ── */
+.winner-strip{margin:10px 16px 0;padding:10px 14px;background:var(--ok-bg);border:1px solid var(--ok);border-radius:12px;display:none}
+.ws-lbl{font-size:10px;font-weight:600;color:var(--ok);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.ws-val{font-size:13px;color:var(--black)}
+.lcard{margin:0 16px 10px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--white);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lcard.winner{border:2px solid var(--black)}
+.limg{width:100%;height:100px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden}
+.limg-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.limg-emoji{position:relative;z-index:1}
+.winner-tag{position:absolute;top:8px;left:8px;background:var(--black);color:var(--white);font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;z-index:2}
+.src-tag{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);color:var(--black);font-size:9px;font-weight:600;padding:2px 7px;border-radius:6px;z-index:2}
+.lbody{padding:10px 12px 11px}
+.ltitle{font-size:13px;font-weight:600;color:var(--black);line-height:1.3}
+.lmeta{font-size:11px;color:var(--muted);margin-top:2px}
+.lprice{font-size:14px;font-weight:700;color:var(--black);margin-top:6px}
+.lprice span{font-size:11px;font-weight:400;color:var(--muted)}
+.lvrow{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+.lavs{display:flex}
+.lav{width:20px;height:20px;border-radius:50%;border:2px solid var(--white);background:var(--light);color:var(--muted);font-size:7px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-5px}
+.lav:first-child{margin-left:0}
+.lav.y{background:var(--ok-bg);color:var(--ok)}
+.lav.n{background:var(--red-bg);color:var(--red)}
+.ltally{font-size:11px;color:var(--muted)}
+.ltally strong{color:var(--black)}
+.lvbtns{display:flex;gap:5px}
+.lvbtn{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--white);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.lvbtn.y{background:var(--ok-bg);border-color:var(--ok)}
+.lvbtn.n{background:var(--red-bg);border-color:var(--red)}
+
+/* ── TRANSPORT ── */
+.mode-pills{display:flex;gap:6px;padding:10px 16px 8px;flex-shrink:0;overflow-x:auto}
+.mode-pills::-webkit-scrollbar{display:none}
+.mpill{padding:5px 11px;border-radius:20px;border:1px solid var(--border);font-size:12px;font-weight:500;color:var(--muted);background:var(--white);cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.mpill.on{background:var(--black);color:var(--white);border-color:var(--black)}
+.sum-strip{margin:8px 16px 0;padding:10px 14px;background:var(--off);border:1px solid var(--border);border-radius:12px}
+.sum-row{display:flex;align-items:center;gap:8px;padding:3px 0}
+.sum-icon{font-size:13px;flex-shrink:0}
+.sum-txt{font-size:12px;color:var(--black);flex:1}
+.sum-avs{display:flex}
+.sav{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--white);background:var(--light);color:var(--muted);font-size:6px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-4px}
+.sav:first-child{margin-left:0}
+.sav.y{background:var(--ok-bg);color:var(--ok)}
+.sav.me{background:var(--info-bg);color:var(--info)}
+.rcard{margin:0 16px 10px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--white)}
+.rcard.mine{border:2px solid var(--black)}
+.rcard.bkd{border:2px solid var(--ok)}
+.rhdr{padding:10px 14px 0;display:flex;align-items:center;justify-content:space-between}
+.rmode{display:flex;align-items:center;gap:6px}
+.rmode-lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rsrc{font-size:9px;font-weight:600;background:var(--off);border:1px solid var(--border);padding:2px 7px;border-radius:6px;color:var(--muted)}
+.rmain{padding:8px 14px 4px;display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rcity{font-size:15px;font-weight:700;color:var(--black)}
+.rtime-txt{font-size:12px;color:var(--muted);margin-top:1px}
+.rmid{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 6px}
+.rdur{font-size:11px;color:var(--muted);margin-bottom:3px}
+.rline-row{display:flex;align-items:center;width:100%;gap:3px}
+.rline{flex:1;height:1px;background:var(--border)}
+.rmeta{padding:0 14px 6px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.rprice{font-size:14px;font-weight:700;color:var(--black)}
+.rprice span{font-size:11px;font-weight:400;color:var(--muted)}
+.rtags{display:flex;gap:4px;flex-wrap:wrap}
+.rtag{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--off);color:var(--muted);border:1px solid var(--border)}
+.rftr{padding:8px 14px 10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rav-row{display:flex;align-items:center}
+.rav{width:22px;height:22px;border-radius:50%;border:2px solid var(--white);background:var(--light);color:var(--muted);font-size:7px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-6px}
+.rav:first-child{margin-left:0}
+.rav.y{background:var(--ok-bg);color:var(--ok)}
+.rav.me{background:var(--info-bg);color:var(--info)}
+.join-btn{font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);color:var(--black);cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.join-btn.on{background:var(--black);color:var(--white);border-color:var(--black)}
+
+/* ── ROUTE DETAIL ── */
+.detail-hero{flex-shrink:0;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0}
+.hero-content{position:relative;z-index:1;padding:18px 20px 14px}
+.hero-route{display:flex;align-items:center;padding:10px 0 6px}
+.hero-city{font-size:21px;font-weight:700;color:var(--white)}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+.hero-mid{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 8px}
+.hero-dur{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:3px}
+.hero-line{display:flex;align-items:center;width:100%;gap:3px}
+.hline{flex:1;height:1px;background:rgba(255,255,255,.3)}
+.hero-price{font-size:22px;font-weight:700;color:var(--white);margin-top:4px}
+.hero-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.hero-tag{padding:2px 10px;border-radius:20px;background:rgba(255,255,255,.2);color:var(--white);font-size:11px;font-weight:500}
+.ds{padding:13px 20px;border-bottom:1px solid var(--border)}
+.ds-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.mtr-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.mtr-row:last-child{border-bottom:none}
+.mtr-l{display:flex;align-items:center;gap:10px}
+.mtr-av{width:30px;height:30px;border-radius:50%;background:var(--light);color:var(--muted);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mtr-av.y{background:var(--ok-bg);color:var(--ok)}
+.mtr-av.me{background:var(--info-bg);color:var(--info)}
+.mtr-name{font-size:13px;font-weight:500;color:var(--black)}
+.bdr-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.bdr-row:last-child{border-bottom:none}
+.bdr-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0}
+.bdr-key{font-size:12px;color:var(--muted);width:78px;flex-shrink:0}
+.bdr-val{font-size:13px;font-weight:500;color:var(--black);flex:1}
+.bdr-val.mono{font-family:'DM Mono',monospace;font-size:11px}
+.copy-btn{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--off);border:1px solid var(--border);color:var(--black);cursor:pointer;font-family:inherit;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.copy-btn.done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.blnk-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.blnk-row:last-child{margin-bottom:0}
+.blnk-row:active{background:var(--off)}
+.blnk-l{display:flex;align-items:center;gap:10px}
+.blnk-icon{font-size:18px}
+.blnk-name{font-size:14px;font-weight:600;color:var(--black)}
+.blnk-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.so-opt{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;-webkit-tap-highlight-color:transparent}
+.so-opt.sel{border-color:var(--black);background:var(--off)}
+.so-opt.sel-ok{border-color:var(--ok);background:var(--ok-bg)}
+.so-opt:last-child{margin-bottom:0}
+.so-icon{font-size:20px;flex-shrink:0}
+.so-txt{flex:1}
+.so-label{font-size:13px;font-weight:600;color:var(--black)}
+.so-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.so-chk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.so-chk.on{background:var(--black);border-color:var(--black)}
+.so-chk.on::after,.so-chk.ok::after{content:'';width:4px;height:7px;border-right:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(45deg) translate(-1px,-1px)}
+.so-chk.ok{background:var(--ok);border-color:var(--ok)}
+
+/* ── LISTING DETAIL ── */
+.ld-img{width:100%;height:160px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden;flex-shrink:0}
+.ld-img-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.ld-img-emoji{position:relative;z-index:1}
+.ld-body{padding:14px 20px 0}
+.ld-title{font-size:17px;font-weight:700;color:var(--black);line-height:1.3}
+.ld-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.ld-price{font-size:19px;font-weight:700;color:var(--black);margin-top:8px}
+.ld-price span{font-size:12px;font-weight:400;color:var(--muted)}
+.ld-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--black)}
+.ld-row:last-child{border-bottom:none}
+.ld-icon{font-size:15px;flex-shrink:0}
+.mv-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.mv-row:last-child{border-bottom:none}
+.vbig-row{display:flex;gap:10px;padding:14px 20px 0}
+.vbig{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent}
+.vbig.y{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.vbig.n{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+
+/* ── CHAT ── */
+.chat-area{flex:1;overflow-y:auto;padding:14px 20px;display:flex;flex-direction:column;gap:9px}
+.chat-area::-webkit-scrollbar{display:none}
+.bwrap{display:flex;flex-direction:column}
+.bwrap.me{align-items:flex-end}
+.cs{font-size:10px;color:var(--muted);margin-bottom:3px}
+.bubble{padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.45;max-width:80%}
+.bt{background:var(--off);color:var(--black);border-bottom-left-radius:4px}
+.bme{background:var(--black);color:var(--white);border-bottom-right-radius:4px}
+.chat-in-row{padding:10px 20px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0;padding-bottom:calc(10px + var(--safe-bottom))}
+.chat-in{flex:1;padding:10px 14px;background:var(--off);border:none;border-radius:20px;font-size:13px;font-family:inherit;outline:none;color:var(--black)}
+.chat-send{width:36px;height:36px;background:var(--black);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+
+/* ── MODALS ── */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:100;animation:fadeIn .2s}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:24px 24px 0 0;padding:20px;width:100%;animation:slideUp .25s cubic-bezier(.16,1,.3,1);max-height:88%;overflow-y:auto;padding-bottom:calc(20px + var(--safe-bottom))}
+.modal::-webkit-scrollbar{display:none}
+.mhandle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.mtitle{font-size:17px;font-weight:600;color:var(--black);margin-bottom:4px}
+.msub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.flbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.auto-pill{font-size:9px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--ok-bg);color:var(--ok)}
+.manual-pill{font-size:9px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--off);color:var(--muted);border:1px solid var(--border)}
+.finput{width:100%;padding:12px 14px;background:var(--off);border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--black);outline:none;margin-bottom:10px;transition:all .15s;-webkit-appearance:none}
+.finput:focus{border-color:var(--black);background:var(--white)}
+.finput.af{background:#f0fdf4;border-color:var(--ok)}
+.finput.mf{background:var(--warn-bg);border-color:var(--warn)}
+.frow{display:flex;gap:8px;margin-bottom:10px}
+.frow .finput{margin-bottom:0}
+
+/* invite input with toggle */
+.invite-input-wrap{position:relative;margin-bottom:10px}
+.invite-input-wrap .finput{margin-bottom:0;padding-right:90px}
+.invite-type-tag{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;pointer-events:none}
+.itt-email{background:var(--info-bg);color:var(--info)}
+.itt-phone{background:var(--ok-bg);color:var(--ok)}
+.itt-none{background:var(--off);color:var(--muted)}
+
+.paste-zone{background:var(--off);border:1.5px dashed var(--border);border-radius:14px;padding:14px;margin-bottom:12px;transition:all .2s}
+.paste-zone.phas{border-color:var(--black);border-style:solid;background:var(--white)}
+.paste-zone.pload{border-color:var(--info);background:var(--info-bg);border-style:solid}
+.paste-zone.pok{border-color:var(--ok);background:var(--ok-bg);border-style:solid}
+.paste-lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.paste-inp{width:100%;border:none;background:transparent;font-size:12px;font-family:'DM Mono',monospace;color:var(--black);outline:none;resize:none;height:34px}
+.paste-inp::placeholder{color:var(--dim)}
+.fetch-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.06);display:none}
+.fbadge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px}
+.fbadge.ok{background:var(--ok-bg);color:var(--ok)}
+.fbadge.warn{background:var(--warn-bg);color:var(--warn)}
+.fbadge.load{background:var(--info-bg);color:var(--info)}
+.pcard{border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:12px;display:none;background:var(--white)}
+.pcard-name{font-size:13px;font-weight:600;color:var(--black)}
+.pcard-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.pcard-price{font-size:13px;font-weight:700;color:var(--black);margin-top:6px;display:flex;align-items:center;gap:6px}
+.ppill-auto{font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--ok-bg);color:var(--ok)}
+.or-div{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.or-line{flex:1;height:1px;background:var(--border)}
+.or-txt{font-size:11px;color:var(--dim);white-space:nowrap}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tgbtn{padding:9px 4px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;background:var(--white);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:18px;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.tgbtn span{font-size:10px;font-weight:500;color:var(--muted)}
+.tgbtn.active{border-color:var(--black);background:var(--off)}
+.tgbtn.active span{color:var(--black)}
+.src-tabs{display:flex;gap:8px;margin-bottom:12px}
+.stab{flex:1;padding:9px 0;border:1.5px solid var(--border);border-radius:10px;font-size:12px;font-weight:500;background:var(--white);color:var(--muted);cursor:pointer;font-family:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
+.stab.active{border-color:var(--black);background:var(--off);color:var(--black)}
+.wish-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wchip{padding:7px 13px;background:var(--off);border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--black);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wchip.on{background:var(--black);color:var(--white);border-color:var(--black)}
+
+/* invite rows (new trip member list) */
+.invite-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.invite-row .finput{margin-bottom:0;flex:1}
+.remove-btn{width:32px;height:32px;border-radius:50%;background:var(--off);border:1px solid var(--border);color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+
+/* ── TOAST ── */
+.toast{position:absolute;bottom:calc(80px + var(--safe-bottom));left:20px;right:20px;background:var(--black);color:var(--white);padding:13px 16px;border-radius:12px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;z-index:200;pointer-events:none;text-align:center}
+.toast.show{opacity:1}
+
+/* ── SPLASH ── */
+.splash{position:absolute;inset:0;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:300;transition:opacity .5s}
+.splash.hidden{opacity:0;pointer-events:none}
+.splash-title{font-size:42px;font-weight:700;color:var(--white);letter-spacing:-.5px}
+.splash-sub{font-size:16px;color:#888;margin-top:8px}
+
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- SPLASH -->
+  <div class="splash" id="splash">
+    <div class="splash-title">TripMate</div>
+    <div class="splash-sub">Group travel, without the chaos.</div>
+  </div>
+
+  <div class="status-bar"><span id="clock">9:41</span><span>●●●</span></div>
+
+  <!-- ════════════════════ HOME ════════════════════ -->
+  <div class="screen active" id="s-home">
+    <div class="home-header">
+      <div>
+        <div class="home-greeting" id="home-greeting">Hey Thomas 👋</div>
+        <div class="home-sub" id="home-sub">3 trips in progress</div>
+      </div>
+      <button class="btn-new" onclick="openNewTrip()">+ New trip</button>
+    </div>
+    <div class="scroll-area">
+      <div class="slbl">Active trips</div>
+
+      <div class="trip-card" onclick="openTrip('summer')">
+        <div class="card-row"><div><div class="trip-name">Summer trip 2025</div><div class="trip-meta">Admin: you · 6 people · Europe</div></div><span class="badge bw">Vote dest.</span></div>
+        <div class="av-row"><div class="avs"><div class="av av-me">TM</div><div class="av">SB</div><div class="av">AL</div><div class="av">MR</div><div class="av">JK</div><div class="av">+1</div></div><div class="av-sub">4/6 voted</div></div>
+        <div class="cta-line cw">→ Your vote needed — pick a country</div>
+      </div>
+
+      <div class="trip-card" onclick="openTrip('bcn')">
+        <div class="card-row"><div><div class="trip-name">Barcelona July</div><div class="trip-meta">Admin: you · 6 people · Jul 21–27</div></div><span class="badge bw">Plan transport</span></div>
+        <div class="av-row"><div class="avs"><div class="av av-me">TM</div><div class="av">SB</div><div class="av">AL</div><div class="av">MR</div><div class="av">JK</div><div class="av">PC</div></div><div class="av-sub">3 on same flight</div></div>
+        <div class="cta-line cw">→ Log how you're getting there</div>
+      </div>
+
+      <div class="trip-card" onclick="openTrip('lisbon')">
+        <div class="card-row"><div><div class="trip-name">Lisbon long weekend</div><div class="trip-meta">Admin: you · 5 people · Apr 3–6</div></div><span class="badge bo">All set ✓</span></div>
+        <div class="av-row"><div class="avs"><div class="av av-me">TM</div><div class="av">SB</div><div class="av">AL</div><div class="av">MR</div><div class="av">JK</div></div><div class="av-sub">5/5 confirmed</div></div>
+        <div class="cta-line co">✓ Everyone confirmed · see you there!</div>
+      </div>
+
+      <div class="thick-div"></div>
+      <div class="slbl">Past trips</div>
+      <div class="trip-card" onclick="showToast('Trip recap coming in v2!')">
+        <div class="card-row"><div><div class="trip-name">Amsterdam</div><div class="trip-meta">Aug 2024 · 5 people</div></div><span class="badge bm">Done</span></div>
+        <div class="cta-line co" style="margin-top:8px">✓ Great trip!</div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item active"><span style="font-size:20px">🏠</span>Trips</div>
+      <div class="bnav-item" onclick="showToast('Profile coming in v2!')"><span style="font-size:20px">👤</span>Profile</div>
+      <div class="bnav-item" onclick="showToast('3 new notifications!')"><span style="font-size:20px">🔔</span>Alerts</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ TRIP ROOM ════════════════════ -->
+  <div class="screen" id="s-room">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button class="back-btn" onclick="goTo('s-home')">← Trips</button>
+        <span class="topbar-title" id="room-title">Trip</span>
+        <span class="topbar-right" id="room-ppl">6 people</span>
+      </div>
+    </div>
+    <div class="nav-tabs" id="room-nav">
+      <div class="nav-tab active" onclick="roomTab('info')">Info</div>
+      <div class="nav-tab" onclick="roomTab('go')">✈️ Go</div>
+      <div class="nav-tab" onclick="roomTab('stay')">🏠 Stay</div>
+      <div class="nav-tab" onclick="roomTab('chat')">Chat</div>
+    </div>
+
+    <!-- INFO -->
+    <div id="rt-info" class="scroll-area" style="display:block">
+      <div class="room-sec">
+        <div class="room-lbl">Status</div>
+        <div class="room-row"><div><div class="room-val" id="ov-status">—</div><div class="room-sub" id="ov-status-sub">—</div></div><span class="badge" id="ov-status-b">—</span></div>
+        <button class="btn-p" id="ov-cta" style="width:100%;margin:10px 0 0" onclick="handleCTA()">—</button>
+      </div>
+      <div class="room-sec">
+        <div class="room-lbl">Destination</div>
+        <div class="room-row"><div class="room-val" id="ov-dest">—</div><span class="badge" id="ov-dest-b">—</span></div>
+      </div>
+      <div class="room-sec">
+        <div class="room-lbl">Dates</div>
+        <div class="room-row"><div class="room-val" id="ov-dates">—</div><span class="badge" id="ov-dates-b">—</span></div>
+      </div>
+      <div class="room-sec">
+        <div class="room-lbl">✈️ Transport</div>
+        <div class="room-row"><div><div class="room-val" id="ov-go">—</div><div class="room-sub" id="ov-go-sub">—</div></div><span class="badge" id="ov-go-b">—</span></div>
+      </div>
+      <div class="room-sec">
+        <div class="room-lbl">🏠 Stay</div>
+        <div class="room-row"><div><div class="room-val" id="ov-stay">—</div><div class="room-sub" id="ov-stay-sub">—</div></div><span class="badge" id="ov-stay-b">—</span></div>
+      </div>
+      <div class="room-sec">
+        <div class="room-lbl">People</div>
+        <div id="ov-members"></div>
+      </div>
+    </div>
+
+    <!-- GO -->
+    <div id="rt-go" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="ctx-strip"><span class="ctx-txt" id="go-ctx">—</span><span class="ctx-lnk" onclick="openSearchTransport()">Search ↗</span></div>
+      <div class="mode-pills">
+        <div class="mpill on" id="pill-all" onclick="filterMode('all')">All</div>
+        <div class="mpill" id="pill-flight" onclick="filterMode('flight')">✈️ Flights</div>
+        <div class="mpill" id="pill-train" onclick="filterMode('train')">🚄 Trains</div>
+        <div class="mpill" id="pill-bus" onclick="filterMode('bus')">🚌 Bus</div>
+        <div class="mpill" id="pill-car" onclick="filterMode('car')">🚗 Car</div>
+      </div>
+      <div class="scroll-area">
+        <div class="sum-strip" id="go-summary"></div>
+        <div class="slbl" style="padding-top:10px">Shared routes <span style="color:var(--dim)" id="go-count">(0)</span></div>
+        <div id="go-routes"></div>
+        <div style="height:6px"></div>
+      </div>
+      <button class="btn-p" onclick="openAddRoute()">+ Share a route</button>
+    </div>
+
+    <!-- STAY -->
+    <div id="rt-stay" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="ctx-strip"><span class="ctx-txt" id="stay-ctx">—</span><span class="ctx-lnk" onclick="showToast('Opening Airbnb pre-filled for your trip ↗')">Search Airbnb ↗</span></div>
+      <div class="scroll-area">
+        <div class="winner-strip" id="winner-strip"><div class="ws-lbl">👑 Group favourite</div><div class="ws-val" id="ws-val">—</div></div>
+        <div class="slbl" style="padding-top:12px">Proposed places <span style="color:var(--dim)" id="stay-count">(0)</span></div>
+        <div id="stay-listings"></div>
+        <div style="height:6px"></div>
+      </div>
+      <button class="btn-p" onclick="openAddListing()">+ Propose a place</button>
+    </div>
+
+    <!-- CHAT -->
+    <div id="rt-chat" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="chat-area" id="chat-area">
+        <div class="bwrap"><div class="cs">Sara B.</div><div class="bubble bt">I found that El Born apartment — check the Stay tab 🏠</div></div>
+        <div class="bwrap me"><div class="bubble bme">Just voted 👍 — love the rooftop!</div></div>
+        <div class="bwrap"><div class="cs">Marco R.</div><div class="bubble bt">I'm coming by train from Madrid, see the Go tab</div></div>
+        <div class="bwrap"><div class="cs">Alex L.</div><div class="bubble bt">Same Vueling as Sara ✓ booked!</div></div>
+        <div class="bwrap"><div class="cs">Julia K.</div><div class="bubble bt">Pierre are you coming or not?? 😅</div></div>
+      </div>
+      <div class="chat-in-row">
+        <input class="chat-in" id="chat-input" placeholder="Message the group…" onkeydown="sendChat(event)">
+        <button class="chat-send" onclick="sendChatBtn()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7 2l5 5-5 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ VOTE ════════════════════ -->
+  <div class="screen" id="s-vote">
+    <div class="topbar"><div class="topbar-row"><button class="back-btn" onclick="goTo('s-room');roomTab('info')">← Info</button><span class="topbar-title">Vote: destination</span></div></div>
+    <div class="scroll-area">
+      <div class="prog-dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+      <div class="vstep-lbl">Step 2 of 3 — Country (continent: Europe agreed)</div>
+      <div class="vopt sel" id="vo-0" onclick="toggleVote(0)"><div class="vopt-row"><span class="vopt-name">Barcelona, Spain</span><div class="vchk on" id="vck-0"></div></div><div class="vbar-bg"><div class="vbar" style="width:67%"></div></div><div class="vcnt">4 of 6 picked this</div></div>
+      <div class="vopt" id="vo-1" onclick="toggleVote(1)"><div class="vopt-row"><span class="vopt-name">Lisbon, Portugal</span><div class="vchk" id="vck-1"></div></div><div class="vbar-bg"><div class="vbar" style="width:50%"></div></div><div class="vcnt">3 of 6 picked this</div></div>
+      <div class="vopt" id="vo-2" onclick="toggleVote(2)"><div class="vopt-row"><span class="vopt-name">Porto, Portugal</span><div class="vchk" id="vck-2"></div></div><div class="vbar-bg"><div class="vbar" style="width:33%"></div></div><div class="vcnt">2 of 6 picked this</div></div>
+      <div class="vopt" id="vo-3" onclick="toggleVote(3)"><div class="vopt-row"><span class="vopt-name">Madrid, Spain</span><div class="vchk" id="vck-3"></div></div><div class="vbar-bg"><div class="vbar" style="width:17%"></div></div><div class="vcnt">1 of 6 picked this</div></div>
+      <div style="margin:4px 16px 10px;padding:10px 14px;border:1px solid var(--border);border-radius:12px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">Suggest another city</div><input style="width:100%;border:none;background:transparent;font-size:13px;font-family:inherit;color:var(--black);outline:none" placeholder="e.g. Valencia, Seville…"></div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;padding:0 20px 14px">Pick up to 3 options</div>
+    </div>
+    <button class="btn-p" onclick="submitVote()">Submit vote</button>
+  </div>
+
+  <!-- ════════════════════ ROUTE DETAIL ════════════════════ -->
+  <div class="screen" id="s-route-detail">
+    <div class="topbar"><div class="topbar-row"><button class="back-btn" onclick="goTo('s-room');roomTab('go')">← Go</button><span class="topbar-title" id="rd-title">Route</span><button class="topbar-right" onclick="showToast('Link copied to clipboard!')">Share</button></div></div>
+    <div class="scroll-area">
+      <div class="detail-hero"><div class="hero-bg" id="rd-bg"></div>
+        <div class="hero-content">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div style="display:flex;align-items:center;gap:6px"><span id="rd-mode-icon" style="font-size:19px">✈️</span><span id="rd-mode-lbl" style="font-size:11px;font-weight:600;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.05em">flight</span></div>
+            <span id="rd-src" style="font-size:10px;font-weight:600;background:rgba(255,255,255,.2);color:white;padding:2px 8px;border-radius:6px">—</span>
+          </div>
+          <div class="hero-route">
+            <div><div class="hero-city" id="rd-from">—</div><div class="hero-sub" id="rd-dep">—</div></div>
+            <div class="hero-mid"><div class="hero-dur" id="rd-dur">—</div><div class="hero-line"><div class="hline"></div><span style="font-size:10px;color:rgba(255,255,255,.5)">▶</span><div class="hline"></div></div></div>
+            <div style="text-align:right"><div class="hero-city" id="rd-to">—</div><div class="hero-sub" id="rd-arr">—</div></div>
+          </div>
+          <div class="hero-price" id="rd-price">—</div>
+          <div class="hero-tags" id="rd-tags"></div>
+        </div>
+      </div>
+      <div class="ds"><div class="ds-lbl">Who's taking this</div><div id="rd-members"></div></div>
+      <div class="ds"><div class="ds-lbl">Booking details</div><div id="rd-booking"></div></div>
+      <div class="ds"><div class="ds-lbl">Book it yourself</div><div id="rd-links"></div></div>
+      <div class="ds"><div class="ds-lbl">Your status</div>
+        <div class="so-opt" id="so-join" onclick="setRouteStatus('joined')"><span class="so-icon">👫</span><div class="so-txt"><div class="so-label">I'm taking this route</div><div class="so-sub">Join the group on this one</div></div><div class="so-chk" id="so-join-chk"></div></div>
+        <div class="so-opt" id="so-booked" onclick="setRouteStatus('booked')"><span class="so-icon">✅</span><div class="so-txt"><div class="so-label">I've already booked this</div><div class="so-sub">Let the group know you're confirmed</div></div><div class="so-chk" id="so-booked-chk"></div></div>
+        <div class="so-opt" id="so-diff" onclick="setRouteStatus('different')"><span class="so-icon">🔀</span><div class="so-txt"><div class="so-label">I'm coming a different way</div><div class="so-sub">Share your own route instead</div></div><div class="so-chk" id="so-diff-chk"></div></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <button class="btn-p" id="rd-cta" onclick="rdCTA()">I'm taking this route ✓</button>
+  </div>
+
+  <!-- ════════════════════ LISTING DETAIL ════════════════════ -->
+  <div class="screen" id="s-listing-detail">
+    <div class="topbar"><div class="topbar-row"><button class="back-btn" onclick="goTo('s-room');roomTab('stay')">← Stay</button><span class="topbar-title" id="ld-src">Listing</span><button class="topbar-right" onclick="showToast('Opening listing ↗')">Open ↗</button></div></div>
+    <div class="scroll-area">
+      <div class="ld-img"><div class="ld-img-bg" id="ld-bg"></div><div class="ld-img-emoji" id="ld-emoji">🏠</div></div>
+      <div class="ld-body">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><div class="ld-title" id="ld-title">—</div><span class="badge bm" id="ld-src-b">Airbnb</span></div>
+        <div class="ld-meta" id="ld-meta">—</div>
+        <div class="ld-price" id="ld-price">—</div>
+      </div>
+      <div style="padding:10px 20px 0">
+        <div class="ld-row"><span class="ld-icon">📍</span><span id="ld-loc">—</span></div>
+        <div class="ld-row"><span class="ld-icon">🛏</span><span id="ld-beds">—</span></div>
+        <div class="ld-row"><span class="ld-icon">👥</span><span>6 guests</span></div>
+        <div class="ld-row"><span class="ld-icon">📅</span><span id="ld-dates">—</span></div>
+        <div class="ld-row"><span class="ld-icon">💬</span><span id="ld-note">—</span></div>
+      </div>
+      <div style="padding:12px 20px 0"><div class="ds-lbl">Group votes</div><div id="ld-votes"></div></div>
+      <div class="vbig-row"><button class="vbig" id="ld-vyes" onclick="listingVote('yes')">👍 Looks good</button><button class="vbig" id="ld-vno" onclick="listingVote('no')">👎 Not for me</button></div>
+      <div style="height:16px"></div>
+    </div>
+    <button class="btn-p" style="margin-top:8px" onclick="showToast('Opening on '+currentListing?.source+' — pre-filled for your trip ↗')">Open on <span id="ld-btn-src">Airbnb</span> ↗</button>
+  </div>
+
+  <!-- ════════════════════ MODAL: NEW TRIP ════════════════════ -->
+  <div class="modal-overlay" id="m-new-trip" onclick="closeModal('m-new-trip',event)">
+    <div class="modal">
+      <div class="mhandle"></div>
+      <div class="mtitle">New trip</div>
+
+      <div class="flbl">Trip name</div>
+      <input class="finput" id="nt-name" placeholder="e.g. Barcelona July 2025">
+
+      <div class="flbl">Destination known?</div>
+      <div class="src-tabs">
+        <button class="stab active" id="nt-no" onclick="setNTDest('no')">Not yet — vote it</button>
+        <button class="stab" id="nt-yes" onclick="setNTDest('yes')">Yes, set it now</button>
+      </div>
+      <div id="nt-dest-wrap" style="display:none">
+        <div class="flbl">Destination</div>
+        <input class="finput" id="nt-dest" placeholder="e.g. Alicante, Spain">
+      </div>
+
+      <div class="flbl">Invite people <span style="font-size:9px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">email or phone number</span></div>
+      <div id="invite-rows">
+        <div class="invite-row">
+          <div class="invite-input-wrap" style="flex:1;position:relative;margin-bottom:0">
+            <input class="finput" placeholder="Email or phone number" oninput="detectInviteType(this)" style="margin-bottom:0">
+            <span class="invite-type-tag itt-none" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+      <button onclick="addInviteRow()" style="background:none;border:none;color:var(--info);font-size:13px;font-weight:500;cursor:pointer;padding:4px 0;margin-bottom:12px;font-family:inherit">+ Add another person</button>
+
+      <button class="btn-p" style="width:100%;margin:4px 0 0" onclick="createTrip()">Create trip ✓</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MODAL: ADD ROUTE ════════════════════ -->
+  <div class="modal-overlay" id="m-add-route" onclick="closeModal('m-add-route',event)">
+    <div class="modal">
+      <div class="mhandle"></div>
+      <div class="mtitle">Share a route</div>
+      <div class="msub">Paste a link and we'll fill in the details — or enter manually.</div>
+      <div class="paste-zone" id="ar-paste">
+        <div class="paste-lbl"><span>Paste a booking link</span><span id="ar-badge" class="fbadge" style="display:none"></span></div>
+        <textarea class="paste-inp" id="ar-url" placeholder="skyscanner.com, trainline.com, flixbus.com…" rows="2" oninput="onRouteURL(this.value)"></textarea>
+        <div class="fetch-row" id="ar-fetch-row"><span id="ar-fetch-icon">—</span><span id="ar-fetch-txt" style="font-size:12px;color:var(--black);flex:1">—</span></div>
+      </div>
+      <div class="pcard" id="ar-preview"><div class="pcard-name" id="ar-pname">—</div><div class="pcard-meta" id="ar-pmeta">—</div><div class="pcard-price" id="ar-pprice">—</div></div>
+      <div class="or-div"><div class="or-line"></div><span class="or-txt">confirm or fill in what's missing</span><div class="or-line"></div></div>
+      <div class="flbl">Type</div>
+      <div class="type-grid">
+        <div class="tgbtn active" id="tt-flight" onclick="setRouteType('flight')">✈️<span>Flight</span></div>
+        <div class="tgbtn" id="tt-train" onclick="setRouteType('train')">🚄<span>Train</span></div>
+        <div class="tgbtn" id="tt-bus" onclick="setRouteType('bus')">🚌<span>Bus</span></div>
+        <div class="tgbtn" id="tt-car" onclick="setRouteType('car')">🚗<span>Car</span></div>
+        <div class="tgbtn" id="tt-ferry" onclick="setRouteType('ferry')">⛴<span>Ferry</span></div>
+        <div class="tgbtn" id="tt-other" onclick="setRouteType('other')">🎒<span>Other</span></div>
+      </div>
+      <div class="flbl">Route name <span id="ar-pill-name" class="manual-pill">fill in</span></div>
+      <input class="finput" id="ar-name" placeholder="e.g. Vueling VY1234">
+      <div class="flbl">From → To <span id="ar-pill-route" class="manual-pill">fill in</span></div>
+      <div class="frow"><input class="finput" id="ar-from" placeholder="From"><input class="finput" id="ar-to" placeholder="To"></div>
+      <div class="flbl">Times <span id="ar-pill-times" class="manual-pill">fill in</span></div>
+      <div class="frow"><input class="finput" id="ar-dep" placeholder="Departs e.g. 06:45"><input class="finput" id="ar-arr" placeholder="Arrives e.g. 08:10"></div>
+      <div class="flbl">Price/person (€) <span id="ar-pill-price" class="manual-pill">fill in</span></div>
+      <input class="finput" id="ar-price" type="number" placeholder="e.g. 89">
+      <div class="flbl">Booking ref <span style="font-size:9px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">so others can book the same</span></div>
+      <input class="finput" id="ar-ref" placeholder="e.g. VY-XK9T2F">
+      <div class="flbl">Note for the group</div>
+      <input class="finput" id="ar-note" placeholder="e.g. direct flight, bring passport, seat tips…" style="margin-bottom:4px">
+      <button class="btn-p" style="width:100%;margin:8px 0 0" onclick="submitRoute()">Share with group ✓</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MODAL: ADD LISTING ════════════════════ -->
+  <div class="modal-overlay" id="m-add-listing" onclick="closeModal('m-add-listing',event)">
+    <div class="modal">
+      <div class="mhandle"></div>
+      <div class="mtitle">Propose a place</div>
+      <div class="msub">Paste an Airbnb or Booking.com link — we'll fill in the details.</div>
+      <div class="paste-zone" id="al-paste">
+        <div class="paste-lbl"><span>Paste a listing link</span><span id="al-badge" class="fbadge" style="display:none"></span></div>
+        <textarea class="paste-inp" id="al-url" placeholder="airbnb.com/rooms/… or booking.com/hotel/…" rows="2" oninput="onListingURL(this.value)"></textarea>
+        <div class="fetch-row" id="al-fetch-row"><span id="al-fetch-icon">—</span><span id="al-fetch-txt" style="font-size:12px;color:var(--black);flex:1">—</span></div>
+      </div>
+      <div class="pcard" id="al-preview"><div class="pcard-name" id="al-pname">—</div><div class="pcard-meta" id="al-pmeta">—</div><div class="pcard-price" id="al-pprice">—</div></div>
+      <div class="or-div"><div class="or-line"></div><span class="or-txt">confirm or fill in what's missing</span><div class="or-line"></div></div>
+      <div class="flbl">Source</div>
+      <div class="src-tabs"><button class="stab active" id="ls-airbnb" onclick="setListingSrc('Airbnb')">Airbnb</button><button class="stab" id="ls-booking" onclick="setListingSrc('Booking.com')">Booking.com</button><button class="stab" id="ls-other" onclick="setListingSrc('Other')">Other</button></div>
+      <div class="flbl">Name <span id="al-pill-name" class="manual-pill">fill in</span></div>
+      <input class="finput" id="al-name" placeholder="e.g. Sunny rooftop apt in El Born">
+      <div class="flbl">Total · Per person <span id="al-pill-price" class="manual-pill">fill in</span></div>
+      <div class="frow"><input class="finput" id="al-total" placeholder="Total e.g. 840 €"><input class="finput" id="al-pp" placeholder="Per person e.g. 140 €"></div>
+      <div class="flbl">Location <span id="al-pill-loc" class="manual-pill">fill in</span></div>
+      <input class="finput" id="al-loc" placeholder="e.g. El Born, Barcelona">
+      <div class="flbl">Beds / type <span id="al-pill-beds" class="manual-pill">fill in</span></div>
+      <input class="finput" id="al-beds" placeholder="e.g. 3 beds, entire apartment">
+      <div class="flbl">Note for the group</div>
+      <input class="finput" id="al-note" placeholder="Why do you like this one?" style="margin-bottom:4px">
+      <button class="btn-p" style="width:100%;margin:8px 0 0" onclick="submitListing()">Add to group ✓</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MODAL: SEARCH TRANSPORT ════════════════════ -->
+  <div class="modal-overlay" id="m-search-transport" onclick="closeModal('m-search-transport',event)">
+    <div class="modal">
+      <div class="mhandle"></div>
+      <div class="mtitle">Find your route</div>
+      <div class="msub">Search on your preferred platform, find something you like, copy the link, come back to share it with the group.</div>
+      <div style="background:var(--off);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+        <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Your trip</div>
+        <div style="font-size:13px;color:var(--black);display:flex;flex-direction:column;gap:4px" id="st-info"><span>📍 —</span><span>📅 —</span><span>👤 Book individually</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="blnk-row" onclick="closeAllModals();showToast('Opening Skyscanner — pre-filled for your trip ↗')"><div class="blnk-l"><span class="blnk-icon">✈️</span><div><div class="blnk-name">Skyscanner</div><div class="blnk-sub">Flights comparison</div></div></div><span style="color:var(--dim)">↗</span></div>
+        <div class="blnk-row" onclick="closeAllModals();showToast('Opening Trainline ↗')"><div class="blnk-l"><span class="blnk-icon">🚄</span><div><div class="blnk-name">Trainline</div><div class="blnk-sub">Trains &amp; coaches</div></div></div><span style="color:var(--dim)">↗</span></div>
+        <div class="blnk-row" onclick="closeAllModals();showToast('Opening BlaBlaCar ↗')"><div class="blnk-l"><span class="blnk-icon">🚗</span><div><div class="blnk-name">BlaBlaCar</div><div class="blnk-sub">Carpooling &amp; buses</div></div></div><span style="color:var(--dim)">↗</span></div>
+        <div class="blnk-row" onclick="closeAllModals();showToast('Opening Google Flights ↗')"><div class="blnk-l"><span class="blnk-icon">🔍</span><div><div class="blnk-name">Google Flights</div><div class="blnk-sub">All airlines</div></div></div><span style="color:var(--dim)">↗</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MODAL: INVITE / JOIN ════════════════════ -->
+  <div class="modal-overlay" id="m-invite" onclick="closeModal('m-invite',event)">
+    <div class="modal">
+      <div class="mhandle"></div>
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="width:60px;height:60px;background:var(--off);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px">🌞</div>
+        <div style="font-size:17px;font-weight:600;color:var(--black);margin-bottom:4px">Sara B. invited you!</div>
+        <div style="font-size:13px;color:var(--muted)">Alicante weekend · 14–16 November · 4 people</div>
+      </div>
+      <div class="flbl">Your travel wishes <span style="font-size:9px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">pick up to 3</span></div>
+      <div class="wish-chips">
+        <div class="wchip" onclick="toggleWish(this)">🏖 Beach</div>
+        <div class="wchip" onclick="toggleWish(this)">🏙 City breaks</div>
+        <div class="wchip" onclick="toggleWish(this)">🍕 Food &amp; nightlife</div>
+        <div class="wchip" onclick="toggleWish(this)">🏔 Nature</div>
+        <div class="wchip" onclick="toggleWish(this)">💰 Budget-friendly</div>
+        <div class="wchip" onclick="toggleWish(this)">✈️ Weekend trips</div>
+        <div class="wchip" onclick="toggleWish(this)">😌 Relaxation</div>
+      </div>
+      <button class="btn-p" style="width:100%;margin:4px 0 8px" onclick="joinTrip()">Join this trip 🎉</button>
+      <button class="btn-s" style="width:100%;margin:0" onclick="closeAllModals()">Maybe later</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════════
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+}
+updateClock();setInterval(updateClock,30000);
+
+// ══════════════════════════════════════════════════════
+// SPLASH
+// ══════════════════════════════════════════════════════
+setTimeout(()=>{document.getElementById('splash').classList.add('hidden');},1800);
+
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const TRIPS={
+  summer:{title:'Summer trip 2025',ppl:'6 people',status:'Vote on destination',statusSub:'Continent agreed: Europe',statusB:'bw',ctaLabel:'Vote now →',ctaAction:'vote',dest:'Europe (voting)',destB:'bw',dates:'Late July (TBC)',datesB:'bw',go:'Not started',goSub:'Destination must be confirmed first',goB:'bm',stay:'Not started',staySub:'Destination must be confirmed first',stayB:'bm',goCtx:'Europe · Late July · 6 people',stayCtx:'Europe · Late July · 6 guests',stayDates:'Late Jul 2025',members:[{n:'Thomas M. (you)',b:'bw',s:'Pending vote'},{n:'Sara B.',b:'bo',s:'Voted'},{n:'Alex L.',b:'bo',s:'Voted'},{n:'Marco R.',b:'bo',s:'Voted'},{n:'Julia K.',b:'bo',s:'Voted'},{n:'Pierre C.',b:'bm',s:'Pending'}]},
+  bcn:{title:'Barcelona July',ppl:'6 people',status:'Plan your transport',statusSub:'Destination & dates locked ✓',statusB:'bw',ctaLabel:'Go to transport →',ctaAction:'go',dest:'Barcelona, Spain 🇪🇸',destB:'bo',dates:'Jul 21–27, 2025',datesB:'bo',go:'Mixed — flight & train',goSub:'3 on Vueling · 2 on AVE · Pierre TBC',goB:'bw',stay:'El Born apt leading',staySub:'3 proposals · voting open',stayB:'bw',goCtx:'Marseille → Barcelona · Jul 21 → Jul 27',stayCtx:'Barcelona · Jul 21–27 · 6 guests',stayDates:'Jul 21–27, 2025',members:[{n:'Thomas M. (you)',b:'bo',s:'✈️ Vueling VY1234'},{n:'Sara B.',b:'bo',s:'✈️ Vueling VY1234'},{n:'Alex L.',b:'bo',s:'✈️ Vueling VY1234'},{n:'Marco R.',b:'bo',s:'🚄 Renfe AVE'},{n:'Julia K.',b:'bo',s:'🚄 Renfe AVE'},{n:'Pierre C.',b:'bw',s:'❓ Nothing logged yet'}]},
+  lisbon:{title:'Lisbon long weekend',ppl:'5 people',status:'All confirmed ✓',statusSub:'5 of 5 booked · trip is on!',statusB:'bo',ctaLabel:'View full details →',ctaAction:'none',dest:'Lisbon, Portugal 🇵🇹',destB:'bo',dates:'Apr 3–6, 2026',datesB:'bo',go:'TAP Air · direct',goSub:'All 5 confirmed',goB:'bo',stay:'Bairro Alto apartment',staySub:'Booked by Sara B.',stayB:'bo',goCtx:'Marseille → Lisbon · Apr 3 → Apr 6',stayCtx:'Lisbon · Apr 3–6 · 5 guests',stayDates:'Apr 3–6, 2026',members:[{n:'Thomas M. (you)',b:'bo',s:'✅ All confirmed'},{n:'Sara B.',b:'bo',s:'✅ All confirmed'},{n:'Alex L.',b:'bo',s:'✅ All confirmed'},{n:'Marco R.',b:'bo',s:'✅ Sent money on Revolut'},{n:'Julia K.',b:'bo',s:'✅ All confirmed'}]}
+};
+let currentTrip='bcn';
+
+const ROUTES=[
+  {id:0,mode:'flight',emoji:'✈️',src:'Vueling',bg:'linear-gradient(135deg,#667eea,#764ba2)',name:'Vueling VY1234',fromCity:'Marseille',fromFull:'Marseille (MRS)',toCity:'Barcelona',toFull:'Barcelona El Prat (BCN)',dep:'06:45',arr:'08:10',dur:'1h 25min',date:'Tue Jul 21, 2025',price:'€89',tags:['Direct','Economy','Baggage incl.'],ref:'VY-XK9T2F',links:[{n:'Vueling.com',i:'✈️',s:'Book direct'},{n:'Skyscanner',i:'🔍',s:'Compare prices'}],note:'Book with passport. Online check-in opens 24h before. Seat 14C recommended.',going:['SB','AL'],myVote:'joined'},
+  {id:1,mode:'train',emoji:'🚄',src:'Renfe',bg:'linear-gradient(135deg,#f093fb,#f5576c)',name:'Renfe AVE 3041',fromCity:'Madrid',fromFull:'Madrid Atocha',toCity:'Barcelona',toFull:'Barcelona Sants',dep:'10:20',arr:'12:35',dur:'2h 15min',date:'Tue Jul 21, 2025',price:'€45',tags:['High speed','Flexible','Café onboard'],ref:'RF-8P4NVQ',links:[{n:'Renfe.com',i:'🚄',s:'Book direct'},{n:'Trainline',i:'🎫',s:'Compare trains'}],note:'Coming from Madrid. Sants is 10 min walk from the Airbnb.',going:['MR','JK'],myVote:null},
+  {id:2,mode:'bus',emoji:'🚌',src:'FlixBus',bg:'linear-gradient(135deg,#4facfe,#00f2fe)',name:'FlixBus 2217',fromCity:'Marseille',fromFull:'Marseille St Charles',toCity:'Barcelona',toFull:'Barcelona Nord',dep:'07:00',arr:'12:30',dur:'5h 30min',date:'Tue Jul 21, 2025',price:'€19',tags:['Cheapest','WiFi','1 stop'],ref:null,links:[{n:'FlixBus.com',i:'🚌',s:'Book direct'}],note:'Budget option. WiFi on board. Metro to centre from Barcelona Nord.',going:[],myVote:null},
+];
+
+const LISTINGS=[
+  {id:0,emoji:'🏠',bg:'linear-gradient(135deg,#f6d365,#fda085)',source:'Airbnb',title:'Sunny rooftop apt in El Born · 3 beds',meta:'El Born · Entire place · 3 beds · 6 guests',price:'€840 total',pp:'€140/person',loc:'El Born, Barcelona',beds:'3 beds · 2 bathrooms',dates:'Jul 21–27, 2025',note:'Gorgeous rooftop terrace with city views. Superhost, 4.97★.',yes:['SB','AL','MR','JK'],no:[],myVote:'yes'},
+  {id:1,emoji:'🏨',bg:'linear-gradient(135deg,#a8edea,#fed6e3)',source:'Booking.com',title:'Hotel Praktik Rambla · Superior rooms',meta:'Las Ramblas · 3 rooms · Breakfast included',price:'€1,080 total',pp:'€180/person',loc:'Las Ramblas, Barcelona',beds:'3 superior twin rooms',dates:'Jul 21–27, 2025',note:'Breakfast included, central location.',yes:['MR'],no:['SB'],myVote:null},
+  {id:2,emoji:'🏡',bg:'linear-gradient(135deg,#d4fc79,#96e6a1)',source:'Airbnb',title:'Terrace villa near Sagrada Família',meta:'Eixample · Entire villa · 4 beds · 6 guests',price:'€1,260 total',pp:'€210/person',loc:'Eixample, Barcelona',beds:'4 beds · 3 bathrooms',dates:'Jul 21–27, 2025',note:'Private rooftop pool. More space and privacy.',yes:['JK'],no:['AL','MR'],myVote:null},
+];
+
+const ALL_MEMBERS=[{name:'Thomas M. (you)',init:'TM',cls:'me'},{name:'Sara B.',init:'SB',cls:'y'},{name:'Alex L.',init:'AL',cls:'y'},{name:'Marco R.',init:'MR',cls:'y'},{name:'Julia K.',init:'JK',cls:'y'},{name:'Pierre C.',init:'PC',cls:''}];
+
+let currentTrip_='bcn',currentMode='all',currentRouteType='flight',currentListingSrc='Airbnb';
+let currentRouteIdx=0,currentListing=null;
+let voteSelected=new Set([0]),wishCount=0,fetchTimerR,fetchTimerL;
+
+const FAKE_ROUTE={
+  skyscanner:{name:'Vueling VY1234 · MRS→BCN',meta:'Jul 21 · 06:45→08:10 · Direct',price:'€89',from:'Marseille (MRS)',to:'Barcelona (BCN)',dep:'06:45',arr:'08:10',type:'flight',src:'Skyscanner',pa:true,ra:true,ta:true},
+  trainline:{name:'Eurostar 9037 · LDN→CDG',meta:'Jul 21 · 09:01→12:16',price:'€59',from:'London St Pancras',to:'Paris Gare du Nord',dep:'09:01',arr:'12:16',type:'train',src:'Trainline',pa:true,ra:true,ta:true},
+  flixbus:{name:'FlixBus 2217 · MRS→BCN',meta:'Jul 21 · 07:00→12:30',price:'€19',from:'Marseille St Charles',to:'Barcelona Nord',dep:'07:00',arr:'12:30',type:'bus',src:'FlixBus',pa:true,ra:true,ta:false},
+  renfe:{name:'AVE 3041 · MAD→BCN',meta:'Jul 21 · 10:20→12:35',price:'€45',from:'Madrid Atocha',to:'Barcelona Sants',dep:'10:20',arr:'12:35',type:'train',src:'Renfe',pa:true,ra:true,ta:true},
+  vueling:{name:'Vueling VY1234 · MRS→BCN',meta:'Jul 21 · 06:45→08:10 · Direct',price:'€89',from:'Marseille (MRS)',to:'Barcelona (BCN)',dep:'06:45',arr:'08:10',type:'flight',src:'Vueling',pa:true,ra:true,ta:true},
+  blablacar:{name:'Carpool · Marseille→Barcelona',meta:'Jul 21 · 08:00→13:30',price:'€22',from:'Marseille',to:'Barcelona',dep:'08:00',arr:'13:30',type:'car',src:'BlaBlaCar',pa:true,ra:true,ta:false},
+};
+const FAKE_LISTING={
+  airbnb:{name:'Sunny rooftop apt in El Born · 3 beds',meta:'El Born · Entire place · 6 guests · Superhost',total:'840',pp:'140',loc:'El Born, Barcelona',beds:'3 beds · 2 bathrooms',pa:true,na:true,la:true,ba:true},
+  booking:{name:'Hotel Praktik Rambla · Superior rooms',meta:'Las Ramblas · Hotel · Breakfast included',total:'1080',pp:'180',loc:'Las Ramblas, Barcelona',beds:'Superior twin rooms',pa:true,na:true,la:true,ba:false},
+  vrbo:{name:'Spacious villa near Sagrada Família',meta:'Eixample · Entire villa · 8 guests max',total:'1260',pp:'210',loc:'Eixample, Barcelona',beds:'4 beds · 3 bathrooms',pa:true,na:true,la:true,ba:true},
+};
+
+// ── HELPERS ──────────────────────────────────────────
+function el(id){return document.getElementById(id)}
+function sb(id,cls,txt){const e=el(id);if(!e)return;e.className='badge '+cls;e.textContent=txt}
+function setFF(id,val,auto){const e=el(id);if(!e)return;e.value=val;e.className='finput '+(auto?'af':'mf')}
+function setSP(id,auto){const e=el(id);if(!e)return;e.className=auto?'auto-pill':'manual-pill';e.textContent=auto?'auto ✓':'fill in'}
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));el(id)?.classList.add('active')}
+function closeModal(id,e){if(e?.target?.classList?.contains('modal-overlay'))el(id)?.classList.remove('open')}
+function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'))}
+let toastTimer;
+function showToast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+
+// ── TRIP ROOM ────────────────────────────────────────
+function openTrip(key){
+  currentTrip=key;const t=TRIPS[key];
+  el('room-title').textContent=t.title;el('room-ppl').textContent=t.ppl;
+  el('ov-status').textContent=t.status;el('ov-status-sub').textContent=t.statusSub;
+  sb('ov-status-b',t.statusB,t.statusB==='bo'?'On track ✓':'Action needed');
+  el('ov-dest').textContent=t.dest;sb('ov-dest-b',t.destB,t.destB==='bo'?'Locked ✓':'Voting');
+  el('ov-dates').textContent=t.dates;sb('ov-dates-b',t.datesB,t.datesB==='bo'?'Agreed ✓':'TBC');
+  el('ov-go').textContent=t.go;el('ov-go-sub').textContent=t.goSub;sb('ov-go-b',t.goB,t.goB==='bo'?'Sorted ✓':t.goB==='bw'?'In progress':'Not started');
+  el('ov-stay').textContent=t.stay;el('ov-stay-sub').textContent=t.staySub;sb('ov-stay-b',t.stayB,t.stayB==='bo'?'Booked ✓':'Vote needed');
+  el('ov-cta').textContent=t.ctaLabel;
+  el('ov-members').innerHTML=t.members.map(m=>`<div class="mbr-row"><span class="mbr-name">${m.n}</span><span class="badge ${m.b}">${m.s}</span></div>`).join('');
+  el('go-ctx').textContent=t.goCtx;
+  const si=el('st-info');if(si){const p=t.goCtx.split('·');si.innerHTML=`<span>📍 ${(p[0]||'').trim()}</span><span>📅 ${t.stayDates}</span><span>👤 Book individually</span>`;}
+  el('stay-ctx').innerHTML=t.stayCtx.replace(/(\d+ guests)/,'<strong>$1</strong>');
+  renderRoutes();renderListings();
+  roomTab('info');goTo('s-room');
+}
+
+function handleCTA(){
+  const t=TRIPS[currentTrip];
+  if(t.ctaAction==='vote')goTo('s-vote');
+  else if(t.ctaAction==='go')roomTab('go');
+  else if(t.ctaAction==='stay')roomTab('stay');
+  else showToast('All confirmed! 🎉');
+}
+
+function roomTab(tab){
+  ['info','go','stay','chat'].forEach(t=>{
+    const e=el('rt-'+t);if(!e)return;
+    e.style.display='none';e.style.flexDirection='';
+  });
+  document.querySelectorAll('#room-nav .nav-tab').forEach((b,i)=>b.classList.toggle('active',['info','go','stay','chat'][i]===tab));
+  const target=el('rt-'+tab);if(!target)return;
+  if(['go','stay','chat'].includes(tab)){target.style.display='flex';target.style.flexDirection='column';}
+  else target.style.display='block';
+  if(tab==='chat'){const ca=el('chat-area');setTimeout(()=>ca.scrollTop=ca.scrollHeight,50);}
+  if(tab==='stay')updateWinner();
+}
+
+// ── VOTE ─────────────────────────────────────────────
+function toggleVote(i){
+  if(voteSelected.has(i))voteSelected.delete(i);
+  else{if(voteSelected.size>=3){showToast('Max 3 picks');return;}voteSelected.add(i);}
+  [0,1,2,3].forEach(j=>{el('vo-'+j)?.classList.toggle('sel',voteSelected.has(j));el('vck-'+j)?.classList.toggle('on',voteSelected.has(j));});
+}
+function submitVote(){if(!voteSelected.size){showToast('Pick at least one option');return;}showToast('Vote submitted! ✓');setTimeout(()=>{goTo('s-room');roomTab('info');},900);}
+
+// ── ROUTES ───────────────────────────────────────────
+function filterMode(m){
+  currentMode=m;
+  ['all','flight','train','bus','car'].forEach(k=>el('pill-'+k)?.classList.toggle('on',k===m));
+  renderRoutes();
+}
+
+function renderRoutes(){
+  const filtered=currentMode==='all'?ROUTES:ROUTES.filter(r=>r.mode===currentMode);
+  const sumEl=el('go-summary');
+  if(sumEl){
+    const sumRows=ROUTES.map(r=>{
+      const going=[...r.going,...(r.myVote==='joined'||r.myVote==='booked'?['TM']:[])];
+      const avs=going.slice(0,4).map(n=>`<div class="sav ${n==='TM'?'me':'y'}">${n}</div>`).join('');
+      return `<div class="sum-row"><span class="sum-icon">${r.emoji}</span><span class="sum-txt"><strong>${r.name}</strong> · ${r.dep}</span><div class="sum-avs">${avs}</div></div>`;
+    });
+    sumEl.innerHTML=sumRows.join('')+`<div class="sum-row"><span class="sum-icon" style="opacity:.4">❓</span><span class="sum-txt" style="color:var(--warn)"><strong>Pierre C.</strong> — nothing logged yet</span></div>`;
+  }
+  const c=el('go-routes');if(!c)return;
+  if(!filtered.length){c.innerHTML=`<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No ${currentMode} routes shared yet.<br>Be the first!</div>`;el('go-count').textContent='(0)';return;}
+  c.innerHTML=filtered.map(r=>{
+    const isMe=r.myVote==='joined',isBk=r.myVote==='booked';
+    const going=[...r.going,...(isMe||isBk?['TM']:[])];
+    const avs=going.map(n=>`<div class="rav ${n==='TM'?'me':'y'}">${n}</div>`).join('');
+    const cls=isBk?'rcard bkd':isMe?'rcard mine':'rcard';
+    return `<div class="${cls}" id="rcard-${r.id}">
+      <div class="rhdr"><div class="rmode"><span style="font-size:17px">${r.emoji}</span><span class="rmode-lbl">${r.mode}</span>${isBk?'<span class="badge bo" style="font-size:9px">Booked ✓</span>':isMe?'<span class="badge bi" style="font-size:9px">My route</span>':''}</div><span class="rsrc">${r.src}</span></div>
+      <div class="rmain" onclick="openRouteDetail(${r.id})"><div><div class="rcity">${r.fromCity}</div><div class="rtime-txt">${r.dep}</div></div><div class="rmid"><div class="rdur">${r.dur}</div><div class="rline-row"><div class="rline"></div><span style="font-size:10px;color:var(--dim)">▶</span><div class="rline"></div></div></div><div style="text-align:right"><div class="rcity">${r.toCity}</div><div class="rtime-txt">${r.arr}</div></div></div>
+      <div class="rmeta" onclick="openRouteDetail(${r.id})"><span class="rprice">${r.price}<span>/person</span></span><div class="rtags">${r.tags.slice(0,2).map(t=>`<span class="rtag">${t}</span>`).join('')}${going.length?`<span class="rtag">${going.length} going</span>`:''}</div></div>
+      <div class="rftr"><div class="rav-row">${avs||'<span style="font-size:11px;color:var(--dim)">No one yet</span>'}</div><button class="join-btn${(isMe||isBk)?' on':''}" onclick="quickJoin(${r.id})">${isBk?'Booked ✓':isMe?'Joined ✓':'Join'}</button></div>
+    </div>`;
+  }).join('');
+  el('go-count').textContent=`(${ROUTES.length})`;
+}
+
+function quickJoin(i){
+  const r=ROUTES[i];
+  if(r.myVote==='booked'){showToast('Already booked! Tap card to update status');return;}
+  if(r.myVote==='joined'){r.myVote=null;r.going=r.going.filter(v=>v!=='TM');showToast('Left this route');}
+  else{ROUTES.forEach(rr=>{if(rr.id!==i&&(rr.myVote==='joined'||rr.myVote==='booked')){rr.myVote=null;rr.going=rr.going.filter(v=>v!=='TM');}});r.myVote='joined';if(!r.going.includes('TM'))r.going.push('TM');showToast('Joined! Group notified ✓');}
+  renderRoutes();
+}
+
+function openRouteDetail(i){
+  currentRouteIdx=i;const r=ROUTES[i];
+  el('rd-title').textContent=r.name;el('rd-bg').style.background=r.bg;
+  el('rd-mode-icon').textContent=r.emoji;el('rd-mode-lbl').textContent=r.mode;el('rd-src').textContent=r.src;
+  el('rd-from').textContent=r.fromCity;el('rd-dep').textContent=`${r.fromFull} · ${r.dep}`;
+  el('rd-to').textContent=r.toCity;el('rd-arr').textContent=`${r.toFull} · ${r.arr}`;
+  el('rd-dur').textContent=r.dur;el('rd-price').textContent=`${r.price} per person`;
+  el('rd-tags').innerHTML=[...r.tags,r.date].map(t=>`<span class="hero-tag">${t}</span>`).join('');
+  el('rd-members').innerHTML=ALL_MEMBERS.map(m=>{
+    const on=r.going.includes(m.init)||(m.init==='TM'&&(r.myVote==='joined'||r.myVote==='booked'));
+    const isBk=m.init==='TM'&&r.myVote==='booked';
+    return `<div class="mtr-row"><div class="mtr-l"><div class="mtr-av ${on?m.cls:''}">${m.init}</div><div><div class="mtr-name">${m.name}</div></div></div><span style="font-size:12px;font-weight:600;color:${isBk?'var(--ok)':on?'var(--ok)':'var(--dim)'}">${isBk?'✅ Booked':on?'✓ Taking this':'—'}</span></div>`;
+  }).join('');
+  const brows=[{i:'🏷',k:'Route',v:r.name,c:false,m:false},{i:'📍',k:'From',v:r.fromFull,c:false,m:false},{i:'📍',k:'To',v:r.toFull,c:false,m:false},{i:'🕐',k:'Departs',v:`${r.date} · ${r.dep}`,c:false,m:false},{i:'🕐',k:'Arrives',v:r.arr,c:false,m:false},...(r.ref?[{i:'🔑',k:'Booking ref',v:r.ref,c:true,m:true}]:[]),{i:'💬',k:'Note',v:r.note,c:false,m:false}];
+  el('rd-booking').innerHTML=brows.map(row=>`<div class="bdr-row"><span class="bdr-icon">${row.i}</span><span class="bdr-key">${row.k}</span><span class="bdr-val${row.m?' mono':''}">${row.v}</span>${row.c?`<button class="copy-btn" onclick="copyRef('${row.v}',this)">Copy</button>`:''}</div>`).join('');
+  el('rd-links').innerHTML=r.links.map(l=>`<div class="blnk-row" onclick="showToast('Opening ${l.n} ↗')"><div class="blnk-l"><span class="blnk-icon">${l.i}</span><div><div class="blnk-name">${l.n}</div><div class="blnk-sub">${l.s}</div></div></div><span style="color:var(--dim)">↗</span></div>`).join('');
+  refreshRouteStatus();goTo('s-route-detail');
+}
+
+function refreshRouteStatus(){
+  const r=ROUTES[currentRouteIdx];const s=r.myVote;
+  [{id:'so-join',v:'joined'},{id:'so-booked',v:'booked'},{id:'so-diff',v:'different'}].forEach(({id,v})=>{
+    const isSel=(v==='joined'&&s==='joined')||(v==='booked'&&s==='booked')||(v==='different'&&s==='different');
+    el(id).className='so-opt'+(isSel?(v==='booked'?' sel-ok':' sel'):'');
+    el(id+'-chk').className='so-chk'+(isSel?(v==='booked'?' ok':' on'):'');
+  });
+  const cta=el('rd-cta');
+  if(s==='booked'){cta.textContent='✅ Booking confirmed';cta.style.background='var(--ok)';}
+  else if(s==='joined'){cta.textContent='Leave this route';cta.style.background='var(--muted)';}
+  else if(s==='different'){cta.textContent='Share my route instead →';cta.style.background='var(--black)';}
+  else{cta.textContent="I'm taking this route ✓";cta.style.background='var(--black)';}
+}
+
+function setRouteStatus(v){
+  const r=ROUTES[currentRouteIdx];
+  const mapped=v;
+  if(r.myVote===mapped){r.myVote=null;r.going=r.going.filter(x=>x!=='TM');}
+  else{ROUTES.forEach(rr=>{if(rr.id!==currentRouteIdx){rr.myVote=null;rr.going=rr.going.filter(x=>x!=='TM');}});if(v==='joined'||v==='booked'){if(!r.going.includes('TM'))r.going.push('TM');}r.myVote=mapped;}
+  refreshRouteStatus();renderRoutes();
+  const msgs={joined:'Joined! Group notified ✓',booked:'Booking confirmed! Group notified ✓',different:'Got it — share your route from the Go tab'};
+  showToast(msgs[v]||'Updated');
+}
+
+function rdCTA(){
+  const r=ROUTES[currentRouteIdx];
+  if(r.myVote==='booked')showToast('Already confirmed ✅');
+  else if(r.myVote==='different'){closeAllModals();goTo('s-room');roomTab('go');setTimeout(openAddRoute,300);}
+  else if(r.myVote==='joined')setRouteStatus('joined');
+  else setRouteStatus('joined');
+}
+
+function copyRef(val,btn){
+  if(navigator.clipboard)navigator.clipboard.writeText(val).catch(()=>{});
+  btn.textContent='Copied!';btn.className='copy-btn done';setTimeout(()=>{btn.textContent='Copy';btn.className='copy-btn';},2000);
+  showToast(`Ref copied: ${val}`);
+}
+
+// ── LISTINGS ─────────────────────────────────────────
+function renderListings(){
+  const c=el('stay-listings');if(!c)return;
+  c.innerHTML=LISTINGS.map(l=>{
+    const isWin=l.yes.length>=3;
+    const avs=[...l.yes.slice(0,3).map(n=>`<div class="lav y">${n}</div>`),...l.no.slice(0,2).map(n=>`<div class="lav n">${n}</div>`)].join('');
+    const myY=l.myVote==='yes',myN=l.myVote==='no';
+    return `<div class="lcard ${isWin?'winner':''}" id="lcard-${l.id}" onclick="openListingDetail(${l.id})">
+      <div class="limg"><div class="limg-bg" style="background:${l.bg}"></div><div class="limg-emoji">${l.emoji}</div>${isWin?'<div class="winner-tag">👑 Group fav</div>':''}<div class="src-tag">${l.source}</div></div>
+      <div class="lbody">
+        <div class="ltitle">${l.title}</div><div class="lmeta">${l.meta}</div>
+        <div class="lprice">${l.price} <span>${l.pp}</span></div>
+        <div class="lvrow">
+          <div style="display:flex;align-items:center;gap:6px"><div class="lavs" id="lavs-${l.id}">${avs}</div><span class="ltally" id="ltally-${l.id}"><strong>${l.yes.length}</strong> 👍 · <strong>${l.no.length}</strong> 👎</span></div>
+          <div class="lvbtns"><button class="lvbtn ${myY?'y':''}" id="lvy-${l.id}" onclick="listVote(event,${l.id},'yes')">👍</button><button class="lvbtn ${myN?'n':''}" id="lvn-${l.id}" onclick="listVote(event,${l.id},'no')">👎</button></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  el('stay-count').textContent=`(${LISTINGS.length})`;updateWinner();
+}
+
+function listVote(e,i,dir){
+  e.stopPropagation();const l=LISTINGS[i];
+  if(l.myVote===dir){l.myVote=null;if(dir==='yes')l.yes=l.yes.filter(v=>v!=='TM');else l.no=l.no.filter(v=>v!=='TM');}
+  else{if(l.myVote==='yes')l.yes=l.yes.filter(v=>v!=='TM');if(l.myVote==='no')l.no=l.no.filter(v=>v!=='TM');l.myVote=dir;if(dir==='yes')l.yes.push('TM');else l.no.push('TM');}
+  const avs=[...l.yes.slice(0,3).map(n=>`<div class="lav y">${n}</div>`),...l.no.slice(0,2).map(n=>`<div class="lav n">${n}</div>`)].join('');
+  el('lavs-'+i).innerHTML=avs;el('ltally-'+i).innerHTML=`<strong>${l.yes.length}</strong> 👍 · <strong>${l.no.length}</strong> 👎`;
+  el('lvy-'+i).className='lvbtn '+(l.myVote==='yes'?'y':'');el('lvn-'+i).className='lvbtn '+(l.myVote==='no'?'n':'');
+  const card=el('lcard-'+i);if(card)card.className='lcard '+(l.yes.length>=3?'winner':'');
+  updateWinner();showToast(dir==='yes'?'Voted 👍 — group notified!':'Voted 👎 — group notified!');
+}
+
+function updateWinner(){
+  const best=LISTINGS.reduce((a,b)=>a.yes.length>b.yes.length?a:b);
+  const ws=el('winner-strip');if(!ws)return;
+  if(best.yes.length>=3){ws.style.display='block';el('ws-val').textContent=best.title.split('·')[0].trim()+' — '+best.yes.length+' votes';}
+  else ws.style.display='none';
+}
+
+function openListingDetail(i){
+  const l=LISTINGS[i];currentListing=l;
+  el('ld-src').textContent=l.source;el('ld-src-b').textContent=l.source;
+  el('ld-bg').style.background=l.bg;el('ld-emoji').textContent=l.emoji;
+  el('ld-title').textContent=l.title;el('ld-meta').textContent=l.meta;
+  el('ld-price').innerHTML=`${l.price} <span>${l.pp}</span>`;
+  el('ld-loc').textContent=l.loc;el('ld-beds').textContent=l.beds;
+  el('ld-dates').textContent=l.dates;el('ld-note').textContent=l.note;
+  el('ld-votes').innerHTML=ALL_MEMBERS.map(m=>{
+    const y=l.yes.includes(m.init),n=l.no.includes(m.init);
+    return `<div class="mv-row"><span style="font-size:13px;color:var(--black)">${m.name}</span><span style="font-size:14px;color:${y?'var(--ok)':n?'var(--red)':'var(--dim)'}">${y?'👍':n?'👎':'—'}</span></div>`;
+  }).join('');
+  el('ld-vyes').className='vbig '+(l.myVote==='yes'?'y':'');
+  el('ld-vno').className='vbig '+(l.myVote==='no'?'n':'');
+  el('ld-btn-src').textContent=l.source;
+  goTo('s-listing-detail');
+}
+
+function listingVote(dir){
+  const l=LISTINGS.find(x=>x===currentListing);if(!l)return;
+  if(l.myVote===dir){l.myVote=null;if(dir==='yes')l.yes=l.yes.filter(v=>v!=='TM');else l.no=l.no.filter(v=>v!=='TM');}
+  else{if(l.myVote==='yes')l.yes=l.yes.filter(v=>v!=='TM');if(l.myVote==='no')l.no=l.no.filter(v=>v!=='TM');l.myVote=dir;if(dir==='yes')l.yes.push('TM');else l.no.push('TM');}
+  el('ld-vyes').className='vbig '+(l.myVote==='yes'?'y':'');
+  el('ld-vno').className='vbig '+(l.myVote==='no'?'n':'');
+  el('ld-votes').innerHTML=ALL_MEMBERS.map(m=>{
+    const y=l.yes.includes(m.init),n=l.no.includes(m.init);
+    return `<div class="mv-row"><span style="font-size:13px;color:var(--black)">${m.name}</span><span style="font-size:14px;color:${y?'var(--ok)':n?'var(--red)':'var(--dim)'}">${y?'👍':n?'👎':'—'}</span></div>`;
+  }).join('');
+  renderListings();showToast(dir==='yes'?'Voted 👍 — group notified!':'Voted 👎!');
+}
+
+// ── ADD ROUTE ─────────────────────────────────────────
+function openAddRoute(){el('m-add-route').classList.add('open');}
+function setRouteType(t){currentRouteType=t;['flight','train','bus','car','ferry','other'].forEach(k=>el('tt-'+k)?.classList.toggle('active',k===t));}
+
+function onRouteURL(val){
+  clearTimeout(fetchTimerR);
+  const pz=el('ar-paste'),fr=el('ar-fetch-row'),badge=el('ar-badge'),prev=el('ar-preview');
+  if(!val.trim()){pz.className='paste-zone';fr.style.display='none';badge.style.display='none';prev.style.display='none';return;}
+  pz.className='paste-zone phas';
+  const key=Object.keys(FAKE_ROUTE).find(k=>val.toLowerCase().includes(k));
+  if(!key){fr.style.display='flex';el('ar-fetch-icon').textContent='⚠️';el('ar-fetch-txt').textContent='Unknown source — fill in manually';badge.style.display='inline';badge.className='fbadge warn';badge.textContent='Manual';prev.style.display='none';return;}
+  pz.className='paste-zone pload';fr.style.display='flex';el('ar-fetch-icon').innerHTML='<span class="spin">⏳</span>';el('ar-fetch-txt').textContent='Fetching details…';badge.style.display='inline';badge.className='fbadge load';badge.textContent='Loading…';
+  fetchTimerR=setTimeout(()=>{
+    const d=FAKE_ROUTE[key];pz.className='paste-zone pok';
+    el('ar-fetch-icon').textContent='✅';el('ar-fetch-txt').textContent=`Got it from ${d.src}`;
+    badge.className='fbadge ok';badge.textContent='Auto-filled';
+    prev.style.display='block';el('ar-pname').textContent=d.name;el('ar-pmeta').textContent=d.meta;
+    el('ar-pprice').innerHTML=`${d.price}/person <span class="ppill-auto">from site ✓</span>`;
+    setFF('ar-name',d.name,true);setFF('ar-from',d.from,d.ra);setFF('ar-to',d.to,d.ra);setFF('ar-dep',d.dep,d.ta);setFF('ar-arr',d.arr,d.ta);setFF('ar-price',d.price.replace('€',''),d.pa);
+    setSP('ar-pill-name',true);setSP('ar-pill-route',d.ra);setSP('ar-pill-times',d.ta);setSP('ar-pill-price',d.pa);
+    setRouteType(d.type);
+  },1500);
+}
+
+function submitRoute(){
+  const name=el('ar-name').value.trim();if(!name){showToast('Add a route name first');return;}
+  const icons={flight:'✈️',train:'🚄',bus:'🚌',car:'🚗',ferry:'⛴',other:'🎒'};
+  const grads=['linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)'];
+  ROUTES.push({id:ROUTES.length,mode:currentRouteType,emoji:icons[currentRouteType],bg:grads[Math.floor(Math.random()*grads.length)],src:'Manual',name,fromCity:el('ar-from').value.split('(')[0].trim()||'—',fromFull:el('ar-from').value||'—',toCity:el('ar-to').value.split('(')[0].trim()||'—',toFull:el('ar-to').value||'—',dep:el('ar-dep').value||'—',arr:el('ar-arr').value||'—',dur:'—',date:'Jul 21, 2025',price:el('ar-price').value?`€${el('ar-price').value}`:'TBC',tags:[currentRouteType.charAt(0).toUpperCase()+currentRouteType.slice(1)],ref:el('ar-ref').value||null,links:[],note:el('ar-note').value||'No note.',going:['TM'],myVote:'joined'});
+  ['ar-url','ar-name','ar-from','ar-to','ar-dep','ar-arr','ar-price','ar-ref','ar-note'].forEach(id=>{const e=el(id);if(e)e.value='';});
+  el('ar-paste').className='paste-zone';el('ar-fetch-row').style.display='none';el('ar-badge').style.display='none';el('ar-preview').style.display='none';
+  closeAllModals();renderRoutes();showToast('Route shared! Group notified ✓');
+}
+
+// ── ADD LISTING ───────────────────────────────────────
+function openAddListing(){el('m-add-listing').classList.add('open');}
+function setListingSrc(s){currentListingSrc=s;['Airbnb','Booking.com','Other'].forEach(k=>{const id='ls-'+k.split('.')[0].toLowerCase();el(id)?.classList.toggle('active',k===s);});}
+
+function onListingURL(val){
+  clearTimeout(fetchTimerL);
+  const pz=el('al-paste'),fr=el('al-fetch-row'),badge=el('al-badge'),prev=el('al-preview');
+  if(!val.trim()){pz.className='paste-zone';fr.style.display='none';badge.style.display='none';prev.style.display='none';return;}
+  pz.className='paste-zone phas';
+  const key=val.toLowerCase().includes('airbnb')?'airbnb':val.toLowerCase().includes('booking')?'booking':val.toLowerCase().includes('vrbo')?'vrbo':null;
+  if(!key){fr.style.display='flex';el('al-fetch-icon').textContent='⚠️';el('al-fetch-txt').textContent='Unknown source — fill in manually';badge.style.display='inline';badge.className='fbadge warn';badge.textContent='Manual';return;}
+  pz.className='paste-zone pload';fr.style.display='flex';el('al-fetch-icon').innerHTML='<span class="spin">⏳</span>';el('al-fetch-txt').textContent='Fetching listing details…';badge.style.display='inline';badge.className='fbadge load';badge.textContent='Loading…';
+  fetchTimerL=setTimeout(()=>{
+    const d=FAKE_LISTING[key];pz.className='paste-zone pok';
+    el('al-fetch-icon').textContent='✅';el('al-fetch-txt').textContent='Got it — check details below';
+    badge.className='fbadge ok';badge.textContent='Auto-filled';
+    prev.style.display='block';el('al-pname').textContent=d.name;el('al-pmeta').textContent=d.meta;
+    el('al-pprice').innerHTML=`€${d.total} total <span class="ppill-auto">from site ✓</span>`;
+    setFF('al-name',d.name,d.na);setFF('al-total',d.total,d.pa);setFF('al-pp',d.pp,d.pa);setFF('al-loc',d.loc,d.la);setFF('al-beds',d.beds,d.ba);
+    setSP('al-pill-name',d.na);setSP('al-pill-price',d.pa);setSP('al-pill-loc',d.la);setSP('al-pill-beds',d.ba);
+  },1500);
+}
+
+function submitListing(){
+  const name=el('al-name').value.trim();if(!name){showToast('Give the place a name first');return;}
+  const grads=['linear-gradient(135deg,#fbc2eb,#a6c1ee)','linear-gradient(135deg,#fddb92,#d1fdff)','linear-gradient(135deg,#a1c4fd,#c2e9fb)'];
+  LISTINGS.push({id:LISTINGS.length,emoji:'🏠',bg:grads[Math.floor(Math.random()*grads.length)],source:currentListingSrc,title:name,meta:`${currentListingSrc} · 6 guests`,price:el('al-total').value?`€${el('al-total').value} total`:'TBC',pp:el('al-pp').value?`€${el('al-pp').value}/person`:'',loc:el('al-loc').value||'Barcelona',beds:el('al-beds').value||'—',dates:'Jul 21–27, 2025',note:el('al-note').value||'No note.',yes:['TM'],no:[],myVote:'yes'});
+  ['al-url','al-name','al-total','al-pp','al-loc','al-beds','al-note'].forEach(id=>{const e=el(id);if(e)e.value='';});
+  el('al-paste').className='paste-zone';el('al-fetch-row').style.display='none';el('al-badge').style.display='none';el('al-preview').style.display='none';
+  closeAllModals();renderListings();showToast(`"${name.split('·')[0].trim()}" proposed ✓`);
+}
+
+// ── NEW TRIP ──────────────────────────────────────────
+function openNewTrip(){el('m-new-trip').classList.add('open');}
+function setNTDest(v){el('nt-yes').classList.toggle('active',v==='yes');el('nt-no').classList.toggle('active',v==='no');el('nt-dest-wrap').style.display=v==='yes'?'block':'none';}
+
+// invite type detection — email vs phone
+function detectInviteType(input){
+  const val=input.value.trim();
+  const tag=input.parentElement.querySelector('.invite-type-tag');
+  if(!tag)return;
+  if(!val){tag.style.display='none';return;}
+  const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+/.test(val)||val.includes('@');
+  const isPhone=/^[\+\d\s\-\(\)]{7,}$/.test(val)&&!val.includes('@');
+  if(isEmail){tag.textContent='📧 Email';tag.className='invite-type-tag itt-email';tag.style.display='block';}
+  else if(isPhone){tag.textContent='📱 SMS';tag.className='invite-type-tag itt-phone';tag.style.display='block';}
+  else{tag.style.display='none';}
+}
+
+function addInviteRow(){
+  const container=el('invite-rows');
+  const row=document.createElement('div');
+  row.className='invite-row';
+  row.innerHTML=`<div class="invite-input-wrap" style="flex:1;position:relative;margin-bottom:0"><input class="finput" placeholder="Email or phone number" oninput="detectInviteType(this)" style="margin-bottom:0"><span class="invite-type-tag itt-none" style="display:none"></span></div><button class="remove-btn" onclick="this.parentElement.remove()">×</button>`;
+  container.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function createTrip(){
+  const name=el('nt-name').value.trim();if(!name){showToast('Give your trip a name first');return;}
+  const inputs=document.querySelectorAll('#invite-rows input');
+  const invites=[];
+  inputs.forEach(inp=>{const v=inp.value.trim();if(v)invites.push(v);});
+  closeAllModals();
+  const msg=invites.length?`"${name}" created — ${invites.length} invite(s) sent ✓`:`"${name}" created ✓`;
+  showToast(msg);
+}
+
+// ── JOIN TRIP ─────────────────────────────────────────
+function toggleWish(chip){if(chip.classList.contains('on')){chip.classList.remove('on');wishCount--;}else{if(wishCount>=3){showToast('Max 3 wishes');return;}chip.classList.add('on');wishCount++;}}
+function joinTrip(){closeAllModals();showToast('Joined! Welcome to the group 🎉');}
+
+// ── SEARCH TRANSPORT ──────────────────────────────────
+function openSearchTransport(){el('m-search-transport').classList.add('open');}
+
+// ── CHAT ─────────────────────────────────────────────
+function sendChat(e){if(e.key==='Enter')sendChatBtn();}
+function sendChatBtn(){
+  const inp=el('chat-input');const txt=inp.value.trim();if(!txt)return;
+  const ca=el('chat-area');const w=document.createElement('div');w.className='bwrap me';
+  w.innerHTML=`<div class="bubble bme">${txt}</div>`;ca.appendChild(w);inp.value='';ca.scrollTop=ca.scrollHeight;
+  const names=['Sara B.','Marco R.','Alex L.','Julia K.'];const replies=['👍 Agreed!','Makes sense!','Let\'s do it!','100%!','Nice one!','Same 😂'];
+  setTimeout(()=>{const r=document.createElement('div');r.className='bwrap';r.innerHTML=`<div class="cs">${names[Math.floor(Math.random()*names.length)]}</div><div class="bubble bt">${replies[Math.floor(Math.random()*replies.length)]}</div>`;ca.appendChild(r);ca.scrollTop=ca.scrollHeight;},1400);
+}
+
+// ── INIT ──────────────────────────────────────────────
+openTrip('bcn');
+</script>
+</body>
+</html>
